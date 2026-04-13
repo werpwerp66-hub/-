@@ -1,0 +1,115 @@
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2026 by anonymous (http://jsbin.com/vaxeheyuta/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<p>&lt;!DOCTYPE html&gt;</p>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>📸 Фото для друга</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+        }
+        video, canvas {
+            width: 100%;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <div id="step1">
+        <div style="font-size: 60px;">📸</div>
+        <h2>здоров</h2>
+        <p>Твой тайный фанат хочет увидеть тебя. покажись.</p>
+        <button id="startBtn">включи)</button>
+    </div>
+    <div id="step2" class="hidden">
+        <video id="video" autoplay playsinline></video>
+        <button id="snapBtn">продемонстрируй себя)</button>
+        <button id="saveBtn" class="hidden">оставить в памяти</button>
+        <canvas id="canvas" class="hidden"></canvas>
+        <p id="status"></p>
+    </div>
+</div>
+<script>
+    const step1 = document.getElementById(&#39;step1&#39;);
+    const step2 = document.getElementById(&#39;step2&#39;);
+    const startBtn = document.getElementById(&#39;startBtn&#39;);
+    const snapBtn = document.getElementById(&#39;snapBtn&#39;);
+    const saveBtn = document.getElementById(&#39;saveBtn&#39;);
+    const video = document.getElementById(&#39;video&#39;);
+    const canvas = document.getElementById(&#39;canvas&#39;);
+    const status = document.getElementById(&#39;status&#39;);
+    let currentPhoto = null;
+
+    startBtn.onclick = async () =&gt; {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            step1.classList.add(&#39;hidden&#39;);
+            step2.classList.remove(&#39;hidden&#39;);
+            status.innerText = &#39;Нажми &quot;Сфоткать&quot;быстро&#39;;
+        } catch(e) {
+            status.innerText = &#39;❌ Ошибка:вас плохо видно&#39;;
+        }
+    };
+
+    snapBtn.onclick = () =&gt; {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext(&#39;2d&#39;).drawImage(video, 0, 0);
+        canvas.classList.remove(&#39;hidden&#39;);
+        currentPhoto = canvas.toDataURL(&#39;image/png&#39;);
+        saveBtn.classList.remove(&#39;hidden&#39;);
+        status.innerText = &#39;📸 сохрани малыш&quot;&#39;;
+    };
+
+    saveBtn.onclick = () =&gt; {
+        if (currentPhoto) {
+            const link = document.createElement(&#39;a&#39;);
+            link.download = <code>friend_${Date.now()}.png</code>;
+            link.href = currentPhoto;
+            link.click();
+            status.innerText = &#39;вам жопа&#39;;
+        }
+    };
+</script>
+</body>
+</html>
